@@ -1,0 +1,10 @@
+# Verification Map Audit
+
+Maintain an existing repo harness at `<projectSkillRoot>/verify-<app>` (default `.agents/skills/verify-<app>`; preserve the existing harness path). Follow [tris-mode](../SKILL.md).
+
+1. **Reconcile the index.** Parse the skill’s YAML frontmatter, then check that the active host discovers the skill at its existing path. Record these results separately: valid YAML does not prove discovery, and discovery does not prove live app behavior. Pin the app revision and last audited revision. Compare the feature index with source routes, permissions, user-visible behaviors, and recent commits. List added, removed, or moved coverage and the access/fixture prerequisites for each row.
+2. **Drive every mapped feature live.** Use one driver per isolated app instance. Run Doctor before the sweep. Exercise every mapped feature, even if source looks unchanged, and drive any newly mapped rows before closing. Record actions, visible assertions, and receipts. On unexpected state, stop the affected drive, run Doctor and reset to a known fixture before resuming; keep the original evidence.
+3. **Classify each discrepancy.** Use only: **stale doc/map** (wrong inventory or instructions), **broken driver/selector (app healthy)** (prove behavior through the real UI), **real product regression**, or **blocked access/precondition**. If you cannot establish that the app is healthy, do not call it a driver defect. Unreachable is never pass.
+4. **Repair and rerun.** Edit only the verification skill/map under its existing directory. Do not edit the product or hide a regression by removing a row or weakening an assertion. Recheck YAML and host discovery after skill edits. Re-drive all repaired rows and any rows affected by shared harness changes. Hand off real regressions with evidence.
+
+**Verdict:** Report `blocked` if parsing or discovery is unverified or fails, or any required row is unreachable, unverified, or fails. Otherwise, once all applicable rows pass live, report `changed` if the harness/map changed or `clean` if nothing changed. Include coverage counts, edits, and open findings.

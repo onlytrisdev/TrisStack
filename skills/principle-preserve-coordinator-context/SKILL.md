@@ -1,0 +1,36 @@
+---
+name: principle-preserve-coordinator-context
+description: "Apply when context is filling up: large outputs, long files, repeated reads, or fan-out work. Offload bulk work to a host worker or fresh session and retain compact state and path-cited summaries."
+disable-model-invocation: true
+---
+
+# Guard the Context Window
+
+## Rule
+
+Reserve coordinator context for architecture, invariants and synthesis. Use bounded line-range reads. Give bulk reads, builds and verification to a host worker or fresh session using the configured model. Give writers disjoint paths or branches and reviewers read-only targets. Use the resolved Line 1 kickoff (`Read <pluginRootPosix>/skills/tris-mode/worker.md and <pluginRootPosix>/skills/tris-mode/SKILL.md before anything else.`). Ask for a short result and receipt pointer, then use the host completion wait or direct handoff. Retry in a fresh session by default. When available, prefer higher reasoning for complex architecture and verification and lighter models for scouts or boilerplate.
+
+**Antigravity native path:** Use `invoke_subagent` or Native Swarm, disjoint `share` paths or committed `branch` workspaces for writers and `inherit` for readers. Use Reactive Wakeup or `swarm_wait`; fetch only new `#seq` deltas after a wakeup. Never poll `manage_subagents` or `read_board`. Other hosts need no board; see [harness adapters](../../docs/harness/README.md).
+
+## Engineering Rationale
+
+Context saturation degrades attention over system invariants, triggers premature compaction, and amplifies instruction drift across multi-turn sessions. Sizing phases, capping files per batch, and isolating noisy build or log triage inside bounded worker contexts preserves main-thread reasoning capacity. On Antigravity, `hooks.json` and `scripts/trisstack_hook.mjs` inject `systemMessage` excerpts after compaction—`tris-state.md` (truncated at `6,000` JS `String.length` UTF-16 code units), up to `2` unread playbooks (`4,800` chars each), and up to `6` unread principles (`900` chars each)—and emit a warning banner after `>= 2` consecutive `manage_subagents("list"/"status")` polling turns. Because restored playbooks and principles are truncated excerpts (and missing files are skipped), coordinators must reconcile invariants with `tris-state.md` and perform targeted source reads when clipped sections (such as `Verification Criterion`) are needed. Enforcing disjoint write ownership, concise single-writer state (`<= 4,500` UTF-16 units before compression), and fresh-subagent retries (preserving live state only when justified) prevents truncation and stale-context drift.
+
+## Violation Smell
+
+- **Raw or single-line payload flooding**: Pasting 500-line test logs, multi-KB single-line minified JSON, full file contents, or copy-pasted worker replies into coordinator prompts or handoffs instead of passing receipt pointers (file paths or, on Antigravity, `#seq` references) with brief summaries.
+- **Polling loops**: Repeatedly checking worker status or a board instead of waiting for a completion event or direct receipt.
+- **State & rule bloat**: Letting `tris-state.md` reach `>= 6,000` UTF-16 code units (truncating restored invariants in `scripts/trisstack_hook.mjs`), omitting any of the 8 schema headings, or placing multi-KB manuals in always-on rules instead of progressive-disclosure skills.
+- **Unsafe workspace, kickoff, or verifier assignment**: Assigning overlapping writers or an unpinned verifier checking stale `HEAD` against uncommitted writer changes, omitting resolved Line 1 kickoff, or letting an author verify their own implementation.
+- **Inline bulk triage & stale retry loops**: Running multi-file exploration inline or replaying failed retry traces into an exhausted subagent without documenting why live uncommitted state requires reuse.
+- **Multi-stack log & spec dumping**: Inlining full `pytest -vv` tracebacks (Python 3.14), `tsc` / Node test dumps (TypeScript/Node.js), verbose `go test -v` streams (Go), Composer/PHPUnit verbose logs (PHP 8.3+), or Maven/Gradle/MSBuild stack traces (Java/C#) into the coordinator thread instead of delegating triage to a worker returning a compact `{file:line, failure, evidence}` summary.
+
+## Verification Criterion
+
+Verify coordinator and multi-agent execution against the following deterministic checks:
+
+1. **Externalized Single-Writer State Budget**: `tris-state.md` exists at the pointer resolved per the [state schema](../tris-mode/references/state-schema.md) with single-writer coordinator ownership, contains all 8 schema headings (`Goal`, `Active Playbook`, `Domain Data Shape`, `State Transitions`, `Invariants`, `Verification Predicate`, `Open Blockers`, `Completed Units`), triggers `Completed Units` compression above `4,500` UTF-16 code units (`String.length`), and stays strictly `< 6,000` UTF-16 code units (`<= 5,999`) with required invariants intact.
+2. **Kickoff, workspace, and independent verification.** Before spawning, verify both `skills/tris-mode/worker.md` and `skills/tris-mode/SKILL.md` are readable from `<pluginRootPosix>` (stop and log a blocker if absent), and verify Line 1 of every worker prompt matches the resolved kickoff string verbatim. Verify that parallel writers have disjoint write scopes and isolated branch writers record commit or digest identifiers for read-only verifiers to check. When independent verification is required, record author and verifier IDs. Have a fresh session or subagent that did not author the implementation run the checks on the exact clean integrated commit SHA. A different model is optional.
+3. **Pointer-first handoff and completion wait**: Briefs and handoffs use receipt pointers with bounded summaries (`<= 1,500` chars; no bulk dumps). Check the transcript for a host completion wait or direct handoff and no status polling. On Antigravity, `read_board` may fetch new `#seq` posts only after Reactive Wakeup or `swarm_wait`, not between repeated `manage_subagents` status calls.
+4. **Compaction Reconciliation & Retry Handoff**: After compaction, reconcile `Goal`, `Invariants`, and `Verification Predicate` against `tris-state.md` and re-read clipped playbook/principle lines (`StartLine`/`EndLine`) if truncated excerpts omit needed criteria (logging a blocker if a required source file is missing). Default retries to a fresh subagent (recording explicit justification if live uncommitted state forces reuse), passing prior worker ID, readable workspace/commit refs, and the re-verification predicate (optionally invoking installed review skills/agents such as `decision-audit-trail` or `tris-verifier` when present).
+5. **Antigravity only — simulated hook receipt vs live runtime**: `hooks.json` and `scripts/trisstack_hook.mjs` pass `node verification/dry-runs/dryrun_05_antigravity_hooks/run_dryrun_05.mjs` (`6/6` scenarios, `STATUS: PASS`, `exit_code: 0`) with matching SHA-256 receipts as simulated harness verification; full live Antigravity runtime claims additionally require an observed session trace confirming `CHECKPOINT`, `systemMessage` injection, and resolved Line 1 worker reads. On other hosts, verify checkpoint recovery, resolved kickoff and receipt delivery on that host; an Antigravity dry run is not evidence for it.

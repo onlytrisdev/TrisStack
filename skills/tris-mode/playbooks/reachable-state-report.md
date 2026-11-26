@@ -1,0 +1,10 @@
+# Reachable State Report
+
+Render exploration evidence, not a guessed state diagram. Follow [tris-mode](../SKILL.md) and [formal logic and invariants](../../formal-logic-and-invariants/SKILL.md).
+
+1. **Execute the model checker.** Pin the model and code revisions, checker version, exact command, initial states, bounds, reductions, enabled rules, and search strategy. Export the explored states and labeled transitions (including counterexample traces). Record whether exploration finished or stopped early.
+2. **Generate Mermaid from the export.** Run `node scripts/statechart_render.mjs --input <graph.dot|graph.json> --out <chart.mmd> --json` with actual checker export and destination paths. Keep the JSON receipt and deterministic Mermaid output together. Use stable state IDs and escaped labels; emit only states and edges observed by the checker. For a small graph render the full Mermaid statechart. For a large graph render only violating or critical paths. Record omitted subgraphs or truncation and retain the source export; do not invent connecting edges.
+3. **Report distinct outcomes.** For each safety violation give the shortest counterexample only when the checker guarantees shortestness for that search; otherwise label it an observed witness. List deadlocks, valid terminal states, omitted subgraphs, and unchecked rules separately. No outgoing edge at a search cutoff is not proof of deadlock or termination.
+4. **Replay before attributing.** Map each counterexample step to the real code and replay the complete sequence with the relevant inputs, guards, and scheduling conditions. Record expected versus observed state after every step. If replay diverges or is blocked, report the model finding and the gap without blaming the product.
+
+**Done:** Deliver the rendered chart, checker receipt, bounds and omissions, and replay evidence for every product attribution. State whether violations were found, none were observed within explored scope, or the result is inconclusive; never turn a partial search into an unrestricted proof.

@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run TrisStack Doctor (manifests, links, budgets, local hook smoke)
+        run: node scripts/trisstack_doctor.mjs --skip-live-install --json
+
+      - name: Check all TrisStack harness profiles
+        shell: bash
+        run: |
+          node scripts/trisstack_doctor.mjs --harness antigravity --skip-live-install --json
+          node scripts/trisstack_doctor.mjs --harness claude-code --json
+          node scripts/trisstack_doctor.mjs --harness cursor --json
+          node scripts/trisstack_doctor.mjs --harness codex --json
+          node scripts/trisstack_doctor.mjs --harness generic --json
+
+      - name: Smoke-test harness manifest rejection and profile isolation
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from "node:assert/strict";
+          import fs from "node:fs";
+          import os from "node:os";
+          import path from "node:path";
+          import { spawnSync } from "node:child_process";
+          import { validateClaudeManifest, validateCursorManifest } from "./scripts/trisstack_doctor.mjs";
+
+          const tempRoot = fs.realpathSync(os.tmpdir());
+          const tmp = fs.mkdtempSync(path.join(tempRoot, "trisstack-contract-ci-"));
+          const rule = "docs/harness/cursor/trisstack.mdc";
+          const write = (name, content) => {
+            const file = path.join(tmp, name);
+            fs.mkdirSync(path.dirname(file), { recursive: true });
+            fs.writeFileSync(file, content);
+          };
+          try {
+            fs.copyFileSync("plugin.json", path.join(tmp, "plugin.json"));
+            write(rule, fs.readFileSync(rule));
+            for (const [file, validate] of [
+              [".claude-plugin/plugin.json", validateClaudeManifest],
+              [".cursor-plugin/plugin.json", validateCursorManifest],
+            ]) {
+              const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+              const save = data => write(file, JSON.stringify(data));
+              save(manifest);
+              assert.doesNotThrow(() => validate(tmp));
+              save({ ...manifest, version: manifest.version + "-wrong" });
+              assert.throws(() => validate(tmp), /version must match/);
+              for (const key of ["hooks", "suggestedPrompts"]) {
+                save({ ...manifest, [key]: [] });
+                assert.throws(() => validate(tmp), new RegExp("forbidden keys: " + key));
+              }
+              save(manifest);
+            }
+            fs.unlinkSync(path.join(tmp, rule));
+            assert.throws(() => validateCursorManifest(tmp), /Missing Cursor rule/);
+
+            const doctor = (...args) => spawnSync(process.execPath, ["scripts/trisstack_doctor.mjs", ...args], { encoding: "utf8" });
+            const config = path.join(tmp, "nonexistent-config");
+            assert.equal(fs.existsSync(config), false);
+            const cursor = doctor("--harness", "cursor", "--json", "--gemini-config-dir", config);
+            assert.equal(cursor.status, 0, cursor.stderr || cursor.stdout);
+            const report = JSON.parse(cursor.stdout);
+            assert.equal(report.ok, true);
+            assert.equal(report.harness, "cursor");
+            assert.deepEqual(report.checks.find(c => c.name === "Antigravity live mirror"), {
+              name: "Antigravity live mirror", status: "skip", detail: "N/A for --harness cursor",
+            });
+            const invalid = doctor("--harness", "invalid", "--json");
+            assert.equal(invalid.status, 1);
+            assert.match(invalid.stderr, /Unknown harness: invalid/);
+            assert.match(invalid.stderr, /Usage:/);
+          } finally {
+            assert.equal(path.dirname(fs.realpathSync(tmp)), tempRoot);
+            fs.rmSync(tmp, { recursive: true, force: true });
+          }
+          console.log("HARNESS_CONTRACT_SMOKE_PASS");
+          JS
+
+      - name: Smoke-test bundled CLI tools (decision_log, worktree_audit, statechart_render)
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from "node:assert/strict";
+          import fs from "node:fs";
+          import os from "node:os";
+          import path from "node:path";
+          import { spawnSync } from "node:child_process";
+
+          function runNode(args) {
+            const res = spawnSync(process.execPath, args, { encoding: "utf8" });
+            assert.equal(res.status, 0, `${args.join(" ")} failed:\n${res.stderr}\n${res.stdout}`);
+            return res.stdout;
+          }
+
+          const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "trisstack-cli-ci-"));
+          try {
+            const tsv = path.join(tmp, "decisions.tsv");
+            runNode(["scripts/decision_log.mjs", "init", tsv]);
+            runNode([
+              "scripts/decision_log.mjs", "append", tsv,
+              "--actor", "ci", "--decision", "=cmd-test",
+              "--rationale", "verify-cli", "--evidence", "smoke", "--status", "kept",
+            ]);
+            runNode(["scripts/decision_log.mjs", "validate", tsv]);
+            assert.match(runNode(["scripts/decision_log.mjs", "show", tsv]), /'=cmd-test/);
+
+            const wt = JSON.parse(runNode(["scripts/worktree_audit.mjs", "--json"]));
+            assert.ok(Array.isArray(wt.worktrees) && wt.worktrees.length >= 1);
+
+            const graph = path.join(tmp, "graph.json");
+            const chart = path.join(tmp, "chart.mmd");
+            fs.writeFileSync(graph, JSON.stringify({
+              states: [
+                { id: "Init", initial: true },
+                { id: "Done", terminal: true },
+                { id: "Frontier", frontier: true },
+                { id: "Orphan" },
+              ],
+              transitions: [
+                { from: "Init", to: "Done", action: "finish" },
+                { from: "Init", to: "Frontier", action: "pause" },
+              ],
+            }), "utf8");
+            const sc = JSON.parse(runNode(["scripts/statechart_render.mjs", "--input", graph, "--out", chart, "--json"]));
+            assert.equal(sc.reachableStates, 3);
+            assert.deepEqual(sc.deadlockStates, []);
+            assert.deepEqual(sc.frontierStates, ["Frontier"]);
+            assert.deepEqual(sc.unreachableStates, ["Orphan"]);
+            assert.match(fs.readFileSync(chart, "utf8"), /stateDiagram-v2/);
+
+            const dot = path.join(tmp, "graph.dot");
+            fs.writeFileSync(dot, 'digraph G { Init [initial=true]; Done [terminal=true]; Frontier [frontier=true]; Stuck; Orphan; Init -> Done [label="finish"]; Init -> Frontier [label="pause"]; Init -> Stuck [label="lock"]; }\n', "utf8");
+            const scDot = JSON.parse(runNode(["scripts/statechart_render.mjs", "--input", dot, "--json"]));
+            assert.deepEqual(scDot.deadlockStates, ["Stuck"]);
+            assert.deepEqual(scDot.frontierStates, ["Frontier"]);
+            assert.deepEqual(scDot.unreachableStates, ["Orphan"]);
+          } finally {
+            fs.rmSync(tmp, { recursive: true, force: true });
+          }
+          console.log("BUNDLED_CLI_SMOKE_PASS");
+          JS

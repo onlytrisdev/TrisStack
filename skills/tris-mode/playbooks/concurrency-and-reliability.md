@@ -1,0 +1,35 @@
+# Concurrency and Reliability
+
+## Pre-Execution gate
+
+Follow [tris-mode](../SKILL.md). Pin per-key mutable ownership, cross-key invariants, engine/isolation, lock order (including FKs/triggers), deadlines, retry and queue budgets, outcome contracts, and race/crash fixtures.
+
+## Ordered execution
+
+1. **Partition first.** Shard per-tenant/aggregate facts; merge commutative counters only after event dedup. Global stock/quota needs disjoint preallocated quotas or serialized atomic admission; per-key queues do not protect a global invariant. Keep deterministic transitions and immutable values behind narrow Ports; no mutable globals.
+2. **Choose the actual isolation guarantee.** Use `UPDATE ... SET version=version+1 WHERE id=:id AND version=:expected`, requiring one row. HTTP precondition mismatch is `412`, domain CAS conflict `409`. For required sets lock ascending `(resource_type,resource_id)` under bounded lock wait; `SKIP LOCKED` is work-stealing only. READ COMMITTED allows nonrepeatable reads/phantoms and skew unless shared parent locked first and dependents re-read. Snapshot REPEATABLE READ can allow skew even though PostgreSQL aborts conflicting updates; waiting for parent lock there does not refresh snapshot, and SQL Server 2PL RR can allow phantoms. Use SERIALIZABLE + bounded rolled-back TX retries for predicates requiring it.
+3. **Fence writers.** Take over via CAS on observed `active_epoch` and `lease_expires_at <= DB_NOW()`; increment epoch, write owner/lease, use returned token only after one-row commit. Protected TX locks that exact lease row until commit and verifies epoch AND owner; snapshots or ambiguous joins do not suffice. Route authorization/revocation/tenant/quota/balance to primary with atomic write-time guards; replica LSN/GTID proves only visibility through a watermark, never fresh permission or safe fallback.
+4. **Scope the ledger.** Authorize before lookup/replay. Unique `(tenant_id,actor_id,method_route,idempotency_key)` stores canonical SHA-256 request hash, stable `op_id`, never-reused `claim_id`, DB lease, state and response snapshot. Unique insert wins before effects; any hash mismatch returns `409/422` with no mutation. Live matching `IN_FLIGHT` returns `409` + retry guidance. Finalized `SUCCEEDED/FAILED_TERMINAL` replays immutable snapshot and alone is retention-TTL eligible (separate from lease TTL). Local domain + outbox + ledger finalization is one TX; completion CAS on key/state/claim must affect one row or roll back all writes.
+5. **Recover by proof, not elapsed time.**
+   - Local-only TX or atomic downstream `op_id` dedup: reclaim by committed CAS on key/hash/state/old claim/DB expiry. Replace claim/lease; keep op.
+   - Non-deduplicating dispatch: CAS expired `IN_FLIGHT → UNKNOWN_OUTCOME`; retain claim to fence old completion. Miss/pending, timeout, post-send reset, crash, gateway failure or `202` without receipt is unknown. Never resend on that evidence.
+   - Applied: a matching durable execution receipt (including a matching duplicate) permits state/claim CAS to `SUCCEEDED`; no resend.
+   - Not applied: pre-dispatch refusal or pre-mutation reject. Deterministic rejects are terminal. Only proof the exact attempt had zero effect and cannot commit late permits committed CAS to fresh `IN_FLIGHT`. Retry from `FAILED_RETRYABLE` likewise requires proven zero dispatch/effect and old-state/claim CAS.
+6. **Outbox and inbox.** Commit domain + outbox locally, index unpublished rows. Short claim TX uses fresh token + DB expiry, preserves event ID on reclaim. Publish outside TX; only durable ACK for exact ID permits publishing marker CAS on ID/token/in-progress. Unique inbox `(consumer,event_id)` and effect in one TX; disable auto-commit. Advance partition offset only across contiguous committed or durably DLQ'd records (reason/attempt/source/correlation), including rebalance. See [DLQ replay](./event-pipeline-and-dlq-replay.md).
+7. **Bound partial failure.** No outbound I/O inside local TX. Retry read-safe/idempotent operations or pure rolled-back local TXs (e.g. PG `40001/40P01`, MySQL `1213`) only when deadline covers timeout+jitter. Full jitter `random(0,min(cap,base*2^attempt))` overflow-safe; cap attempts and atomically reserve per-dependency slots `B+floor(R*original_calls/100)` over `(t-W,t]`. No retries on deterministic rejects. Each HALF_OPEN probe gets monotonic generation + probe ID; CAS every success/failure/timeout on `(HALF_OPEN,gen,probe_id)`. Bound queues/permits; shed on full and hold permits until actual I/O ends or confirms cancellation, not caller timeout.
+
+## Failure modes & recovery
+
+- **Lost update/skew/deadlock:** Re-read after CAS or lock contention and retry only within deadline. A parent lock under a stale snapshot does not prove correctness; change isolation or authority, not retry count.
+- **Unknown/ABA/stale lease:** Preserve unresolved rows and stable op identity; reconcile before non-idempotent resend. A reused key after purge must not admit stale completion; verify new claim differs.
+- **File swap:** POSIX temp → fsync → close → rename → fsync parent. On NTFS test open handles with/without `FILE_SHARE_DELETE`; record actual sharing error; use generation-addressed immutable files plus atomic pointer when replacement cannot be guaranteed.
+- **SDK/store mismatch:** Required runner missing is BLOCKED/NOT RUN; in-memory ≠ SQL, component check ≠ integrated target.
+
+## Verification Predicate
+
+- ≥8 barrier writers with same expected version and no retries: exactly 1 win, N−1 conflicts, version +1, payload matches winner via independent read. Inspect ascending lock order with reversed IDs and FKs/triggers, and run ≥50 distinct-op transfers before deadline with no unexpected aborts and exact per-account and total balances. Contrast RR skew vs RC lock/re-read or serializable rejection.
+- Race takeover vs locked writer in both orders (takeover waits for active TX; stale owner commits zero after takeover). Competing takeovers of epoch 7 yield one epoch 8. Exercise altered hash, auth-before-replay, post-commit dropped ACK exactly one effect, 202 pending then committed (zero resend), definitive cancellation with two reconcilers (one CAS/send), and stale A reconciliation against B's unknown claim (zero writes/sends). Paused local A resumes after B commits: zero-row CAS rolls back A domain+outbox, B's snapshot unchanged even after purge/recreate.
+- Crash after outbox claim, after broker ACK before mark and before consumer ACK; reclaim/dedup exactly one effect. Failed DLQ at n blocks n+1 across restart/rebalance; after durable DLQ and n+1 processed broker resumes at n+2.
+- Fake clock adversarial budget race, expiry, late timeout after breaker recovery and slow I/O ignoring caller cancel: no stale transition, excess retries or excess real I/O concurrency.
+
+Report engine/isolation, target SHA, command/cwd/counts/exit and residual risks. Require measured applicable suites and integrated auditor/verifier gates; unrun is UNVERIFIED (missing prerequisite BLOCKED).

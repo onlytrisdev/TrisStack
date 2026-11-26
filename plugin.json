@@ -1,0 +1,14 @@
+{
+  "name": "trisstack",
+  "displayName": "TrisStack",
+  "version": "1.0.0",
+  "description": "Language-agnostic backend engineering, formal logic, clean code from day 1, OOP domain modeling, visual/app verification, and Antigravity workflow discipline.",
+  "author": {
+    "name": "OnlyTris"
+  },
+  "suggestedPrompts": [
+    "/tris-mode Design and implement an idempotent backend service with formal state invariants and tests.",
+    "/tris-help Which TrisStack playbook and principles fit a zero-downtime database migration?",
+    "/setup-trisstack Verify this plugin installation and the workspace verification harness."
+  ]
+}

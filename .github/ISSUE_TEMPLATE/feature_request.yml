@@ -1,0 +1,18 @@
+name: Feature or Skill Proposal
+description: Propose a new playbook, principle, stack reference, or harness enhancement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering problem solved
+      description: What recurring failure mode or workflow gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change & verification predicate
+      description: Outline the target skill/playbook/script and how it can be verified objectively.
+    validations:
+      required: true

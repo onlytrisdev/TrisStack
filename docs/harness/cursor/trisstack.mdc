@@ -1,0 +1,14 @@
+---
+description: Route TrisStack workflows in Cursor using the Cursor harness adapter while preserving TrisStack risk tiers, R2 pillars, and independent verification.
+alwaysApply: false
+---
+
+# TrisStack in Cursor
+
+When executing a TrisStack skill (`tris-mode`, `tris-help`, `setup-trisstack`, or any companion skill under `skills/`), read `docs/harness/cursor.md` from the TrisStack plugin root once per session and map native tool names, workspace isolation, and Strict state persistence with its tables.
+
+Core invariants remain identical across harnesses:
+1. Choose **Lite** vs **Strict** by risk, not diff size. Read `skills/tris-mode/SKILL.md`, `skills/tris-mode/worker.md`, the matched playbook, and invoked principles before editing or dispatching.
+2. Apply the four R2 pillars (backend engineering, formal logic, clean code, OOP domain modeling) and record applicability, predicate, and measured results.
+3. For Strict work, initialize `tris-state.md` via the portable run-directory resolver in `skills/tris-mode/references/state-schema.md`, and verify the exact clean integrated commit SHA in a fresh non-author session or subagent using the configured model.
+4. Keep `/tris-help` strictly read-only: no edits, state writes, or dispatches. Never fabricate evidence or treat compilation as runtime proof.

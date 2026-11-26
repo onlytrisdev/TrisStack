@@ -1,0 +1,8 @@
+{
+  "name": "trisstack",
+  "version": "1.0.0",
+  "description": "Language-agnostic backend engineering, formal logic, clean code from day 1, OOP domain modeling, and verification workflows.",
+  "author": {
+    "name": "OnlyTris"
+  }
+}
