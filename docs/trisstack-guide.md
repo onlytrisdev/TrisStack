@@ -1,6 +1,6 @@
 # TrisStack engineering guide
 
-Use this guide to route a task, maintain Strict state across harnesses, recover after compaction, and close work with evidence. TrisStack is **Antigravity-first** and **model-agnostic**, shipping 54 skills, 31 playbooks (including `autonomous-run.md`), 3 specialist agents, and [harness adapters](harness/README.md) for Antigravity, Claude Code, Cursor, Codex, and generic clients. For setup and quickstart, see the [TrisStack README](../README.md).
+Use this guide to route a task, maintain Strict state across harnesses, recover after compaction, and close work with evidence. TrisStack is **Antigravity-first** and **model-agnostic**, shipping 54 skills, 32 playbooks (including `autonomous-run.md` and `opening-a-pr.md`), 3 specialist agents, and [harness adapters](harness/README.md) for Antigravity, Claude Code, Cursor, Codex, and generic clients. For setup and quickstart, see the [TrisStack README](../README.md).
 
 ## Choose Lite or Strict before editing
 

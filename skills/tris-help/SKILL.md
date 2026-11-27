@@ -37,7 +37,7 @@ Risk determines the verification tier, not the number of workers. For parallel w
 
 ## Directory
 
-[Mode](../tris-mode/SKILL.md) indexes all 31 playbooks and 26 principles. Pick the narrowest fit.
+[Mode](../tris-mode/SKILL.md) indexes all 32 playbooks and 26 principles. Pick the narrowest fit.
 
 | If you need to... | Rather than... |
 |---|---|
@@ -56,7 +56,7 @@ Risk determines the verification tier, not the number of workers. For parallel w
 | Prove a change | red-green-tdd for failing-first tests; impact-analysis for downstream callers; adversarial-review + [verifier](../../agents/tris-verifier.md) for independent evidence; benchmark-vetting for performance claims. |
 | Plan and communicate | adaptive-workflow for gaps; decision-audit-trail for long runs; engineering-docs and prose-precision for docs/PRs; mistake-proofing for recurrence; session-retrospective for lessons. |
 
-Compare options with `decision-experiment`, evaluate prompt/skill changes blindly with `agent-eval`, follow PRs with `pull-request-follow-through`, audit worktrees with `worktree-retirement`, and check live setup with [setup-trisstack](../setup-trisstack/SKILL.md).
+Compare options with `decision-experiment`, evaluate prompt/skill changes blindly with `agent-eval`, open single or stacked PRs with `opening-a-pr`, follow open PRs with `pull-request-follow-through`, audit worktrees with `worktree-retirement`, and check live setup with [setup-trisstack](../setup-trisstack/SKILL.md).
 
 ## Setup and recovery
 

@@ -69,7 +69,7 @@ Decide reversible work; explain choices and push back with evidence. Before irre
 
 **Visible-change evidence rule.** For UI, layout or rendering changes, embed or attach actual captured screenshots with the conclusion. Label each with build, surface and state. If none were captured, say "no screenshot yet". A final screenshot alone does not prove an interaction or a persistence side effect. Use the [screen-equivalence pixel diff](playbooks/screen-equivalence.md) only when visual parity is required. Do not require screenshots for pure backend, data or CLI work.
 
-## Playbooks (31)
+## Playbooks (32)
 
 Read the matched entry under **playbooks**:
 
@@ -91,6 +91,7 @@ Read the matched entry under **playbooks**:
 - [legacy-decomposition-and-strangler](playbooks/legacy-decomposition-and-strangler.md)
 - [load-testing-and-capacity-planning](playbooks/load-testing-and-capacity-planning.md)
 - [multi-phase-plan](playbooks/multi-phase-plan.md)
+- [opening-a-pr](playbooks/opening-a-pr.md)
 - [pause-safely](playbooks/pause-safely.md)
 - [perf-issue](playbooks/perf-issue.md)
 - [property-check-refresh](playbooks/property-check-refresh.md)

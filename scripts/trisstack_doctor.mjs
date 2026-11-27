@@ -364,8 +364,8 @@ function main(args) {
   const playbookFiles = fs.existsSync(playbookDir) ? fs.readdirSync(playbookDir)
     .filter(name => /\.md$/i.test(name)).map(name => path.join("skills", "tris-mode", "playbooks", name)).sort() : [];
   check("Skill and agent frontmatter", () => {
-    insist(skillFiles.length === 54 && agentFiles.length === 3 && playbookFiles.length === 31,
-      `Expected 54 skills, 3 agents, 31 playbooks (found ${skillFiles.length}/${agentFiles.length}/${playbookFiles.length})`);
+    insist(skillFiles.length === 54 && agentFiles.length === 3 && playbookFiles.length === 32,
+      `Expected 54 skills, 3 agents, 32 playbooks (found ${skillFiles.length}/${agentFiles.length}/${playbookFiles.length})`);
     const bad = [...skillFiles, ...agentFiles].filter(file => !frontmatter(path.join(root, file)));
     insist(!bad.length, "Missing or incomplete frontmatter: " + bad.join(", "));
     return skillFiles.length + " skills, " + agentFiles.length + " agents, " + playbookFiles.length + " playbooks";

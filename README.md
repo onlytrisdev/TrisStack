@@ -1,7 +1,7 @@
 # TrisStack
 
 > **Antigravity-first, model-agnostic engineering workflows for coding agents.**  
-> `54 skills` · `31 playbooks` · `3 specialist agents` · `0 dependencies` · `MIT`
+> `54 skills` · `32 playbooks` · `3 specialist agents` · `0 dependencies` · `MIT`
 
 Most coding agents either drown you in ceremony on tiny edits or rush straight past real bugs on risky ones. **TrisStack** splits the difference: stay fast on everyday fixes, switch to full rigor the moment you touch auth, data, concurrency, caching, or releases, and prove every change on the real running code before calling it done.
 
@@ -90,7 +90,7 @@ When a task needs deeper architecture or independent sign-off, TrisStack delegat
 TrisStack only pulls in what your current task needs — core skills stay compact (~6–9 KB) and language examples live in separate files for [Python](./skills/backend-engineering/references/python.md), [TypeScript / Node.js](./skills/backend-engineering/references/typescript-node.md), [PHP](./skills/backend-engineering/references/php.md), [Java / C#](./skills/backend-engineering/references/java-csharp.md), and [Go](./skills/backend-engineering/references/go.md) via the [stack matrix](./skills/backend-engineering/references/multi-stack-patterns.md).
 
 <details>
-<summary><strong>Browse all 31 playbooks</strong> — end-to-end recipes routed by <code>/tris-mode</code></summary>
+<summary><strong>Browse all 32 playbooks</strong> — end-to-end recipes routed by <code>/tris-mode</code></summary>
 
 | Playbook | Best for |
 | --- | --- |
@@ -120,7 +120,8 @@ TrisStack only pulls in what your current task needs — core skills stay compac
 | [agent-eval](./skills/tris-mode/playbooks/agent-eval.md) | Blinded A/B evaluation to verify whether a skill or prompt change actually helps |
 | [multi-phase-plan](./skills/tris-mode/playbooks/multi-phase-plan.md) | Splitting large initiatives into ordered, independently verifiable milestones |
 | [autonomous-run](./skills/tris-mode/playbooks/autonomous-run.md) | Running multi-step work end-to-end with checkpoints and independent verification |
-| [pull-request-follow-through](./skills/tris-mode/playbooks/pull-request-follow-through.md) | Driving an open PR to green across review threads, merge conflicts, and CI |
+| [opening-a-pr](./skills/tris-mode/playbooks/opening-a-pr.md) | Opening a ready single or stacked PR with clean commits, concise briefing body, and `patch-id` restack checks |
+| [pull-request-follow-through](./skills/tris-mode/playbooks/pull-request-follow-through.md) | Driving an open PR (or stacked PR bottom-up) to green across conflicts, review threads, and CI |
 | [shipping-and-release](./skills/tris-mode/playbooks/shipping-and-release.md) | Final release gate on an immutable SHA covering hygiene, verification, security, and rollback |
 | [session-pickup](./skills/tris-mode/playbooks/session-pickup.md) | Resuming or taking over an in-flight branch, worktree, or paused checkpoint |
 | [pause-safely](./skills/tris-mode/playbooks/pause-safely.md) | Checkpointing code, owned resources, and state so the next session resumes cleanly |

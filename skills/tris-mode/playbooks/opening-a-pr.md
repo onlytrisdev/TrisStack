@@ -1,0 +1,11 @@
+# Opening a Pull Request
+
+Use at the end of any implementation playbook or standalone when opening a new PR (including stacked PRs). Follow [tris-mode](../SKILL.md) and [worker contract](../worker.md).
+
+1. **Isolate the branch and clean the commit stack.** Work from a dedicated branch or git worktree off the intended base branch with zero unrelated changes. Organize commits into small, ordered, landable units where each commit is coherent on its own. Run diff hygiene before pushing: in Strict mode obtain a passing [comment audit](../../../agents/tris-comment-auditor.md) and independent verification receipt on the exact head SHA; in Lite mode verify the clean diff and re-run the real check yourself.
+2. **Handle stacked PRs deliberately.** Base a PR on another PR's branch only when it genuinely builds on that change; otherwise base on trunk. Record the exact base branch and base commit SHA. After restacking an upper PR onto an updated parent PR, compare `git patch-id` against the previously verified head: only a PR whose `patch-id` is unchanged keeps its prior verification verdict; any changed diff requires fresh verification on the new SHA. Never force-push a shared branch without explicit operator approval.
+3. **Draft the title and briefing body.**
+   - **Title:** Conventional Commits `type(scope): subject`, naming the primary symbol or subsystem when one carries the change.
+   - **Body (`<= 40` lines):** use these `##` headings in order and omit any empty section: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would reasonably ask about), `## Blast Radius`, and `## Verification` (exact commands, head SHA, and measured outcomes; never list unexecuted checks as passing).
+   - Redact any secrets, tokens, or private payloads with `[REDACTED]` before pushing or posting.
+4. **Open ready and stop cleanly.** Push the branch and open the PR ready for review (not draft unless requested) using the forge CLI or host tool—for GitHub, `gh pr create --base <base> --title "<title>" --body-file <file>` without `--draft`. Return the PR URL, head SHA, base branch, and verification summary. Opening a PR does **not** automatically start [pull-request-follow-through](pull-request-follow-through.md) or authorize merging.
