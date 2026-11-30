@@ -1,7 +1,7 @@
 # TrisStack
 
 > **Antigravity-first, model-agnostic engineering workflows for coding agents.**  
-> `54 skills` · `32 playbooks` · `3 specialist agents` · `0 dependencies` · `MIT`
+> `59 skills` · `32 playbooks` · `3 specialist agents` · `0 dependencies` · `MIT`
 
 Most coding agents either drown you in ceremony on tiny edits or rush straight past real bugs on risky ones. **TrisStack** splits the difference: stay fast on everyday fixes, switch to full rigor the moment you touch auth, data, concurrency, caching, or releases, and prove every change on the real running code before calling it done.
 
@@ -130,7 +130,7 @@ TrisStack only pulls in what your current task needs — core skills stay compac
 </details>
 
 <details>
-<summary><strong>Browse all 28 workflow &amp; domain skills</strong> — auto-routed or callable directly</summary>
+<summary><strong>Browse all 33 workflow &amp; domain skills</strong> — auto-routed or callable directly</summary>
 
 | Skill | What it helps with |
 | --- | --- |
@@ -162,6 +162,11 @@ TrisStack only pulls in what your current task needs — core skills stay compac
 | [`/session-retrospective`](./skills/session-retrospective/SKILL.md) | Mine a finished session for durable skill or project-check improvements |
 | [`/prose-precision`](./skills/prose-precision/SKILL.md) | Trim fluff and unsupported claims from engineering write-ups and replies |
 | [`/engineering-docs`](./skills/engineering-docs/SKILL.md) | Draft or review RFCs, ADRs, runbooks, API contracts, and migration docs |
+| [`/100x-speedup`](./skills/100x-speedup/SKILL.md) | Push 10x–100x work elimination with physical floor bounds and vetted benchmarks |
+| [`/radical-simplification`](./skills/radical-simplification/SKILL.md) | Shrink maintained production SLOC by unifying duplicated contracts without losing behavior |
+| [`/bugs-to-properties`](./skills/bugs-to-properties/SKILL.md) | Turn historical bug fixes into generalized property tests with historical/surrogate negative controls |
+| [`/invariant-hunt`](./skills/invariant-hunt/SKILL.md) | Surface hidden assumptions and classify each as `PROVEN [scope]`, `COUNTEREXAMPLE FOUND`, or `UNPROVEN` |
+| [`/empirical-engineering`](./skills/empirical-engineering/SKILL.md) | Pre-register falsifiable hypotheses, controls, and raw evidence for any claim (`be empirical` / `prove empirically`) |
 
 </details>
 
@@ -226,6 +231,9 @@ TrisStack only pulls in what your current task needs — core skills stay compac
 
 # Generate an end-to-end app verification skill
 /app-verification-harness create a verify skill for this repo covering login -> checkout from clean state.
+
+# Chain backend/perf work with forcing lenses (see docs/trisstack-guide.md#standard-skill-chains)
+/tris-mode make the streaming parser 100x faster (100x-speedup), find all implicit invariants (invariant-hunt), and prove every claim empirically (empirical-engineering).
 ```
 
 </details>

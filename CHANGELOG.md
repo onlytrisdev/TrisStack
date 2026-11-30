@@ -2,6 +2,17 @@
 
 All notable changes to **TrisStack** are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Five forcing-lens skills (`54 -> 59` total skills; `33` workflow/domain + `26` principles, `32` playbooks, `3` agents):**
+  - [`100x-speedup`](skills/100x-speedup/SKILL.md) — order-of-magnitude work elimination with physical lower-bound modeling, anti-cheat veto gates, and dual comparative/target verdicts.
+  - [`radical-simplification`](skills/radical-simplification/SKILL.md) — high-ratio net production SLOC reduction via contract consolidation with pinned denominator and behavioral parity gates.
+  - [`bugs-to-properties`](skills/bugs-to-properties/SKILL.md) — historical bug-corpus mining into universal property tests with mandatory historical or labeled surrogate negative controls.
+  - [`invariant-hunt`](skills/invariant-hunt/SKILL.md) — reverse-engineering undocumented implicit invariants into `PROVEN [scope]`, `COUNTEREXAMPLE FOUND [model|implementation]`, or `UNPROVEN`.
+  - [`empirical-engineering`](skills/empirical-engineering/SKILL.md) — pre-registered falsifiable experimentation covering both `"be empirical"` and `"prove empirically"` triggers.
+- **Guide routing tables (`docs/trisstack-guide.md`):** added `## Process and docs` and `## Forcing lenses`, wired from `skills/tris-mode/SKILL.md` (keeping `<= 12 KiB`) and `skills/tris-help/SKILL.md`, with exact `59/3/32` validation in `scripts/trisstack_doctor.mjs`.
+
 ## [1.0.0] - 2026-11-25
 
 ### Added

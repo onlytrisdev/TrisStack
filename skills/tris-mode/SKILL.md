@@ -1,6 +1,6 @@
 ---
 name: tris-mode
-description: Route engineering work by risk and verify it on the real surface, from local repairs to independent release gates.
+description: Execute risk-tiered engineering work and real-surface verification via playbooks and skill chains. Not for read-only routing advice without execution (use tris-help).
 disable-model-invocation: true
 ---
 
@@ -38,7 +38,8 @@ Open and read every linked skill matching your task (same bar for Python, TS/Nod
 - Design: [system-architect](../system-architect/SKILL.md) + [tris-architect](../../agents/tris-architect.md); spike: [decision-experiment](playbooks/decision-experiment.md); bakeoff: [parallel-bakeoff](../parallel-bakeoff/SKILL.md).
 - Verify: [adversarial-review](../adversarial-review/SKILL.md) + [tris-verifier](../../agents/tris-verifier.md); comments: [tris-comment-auditor](../../agents/tris-comment-auditor.md); callers: [impact-analysis](../impact-analysis/SKILL.md); TDD: [red-green-tdd](../red-green-tdd/SKILL.md); perf: [benchmark-vetting](../benchmark-vetting/SKILL.md).
 - Deep checks: [app-verification-harness](../app-verification-harness/SKILL.md) (app journeys), [code-and-decision-trace](../code-and-decision-trace/SKILL.md) (execution/history), [executable-property-checks](../executable-property-checks/SKILL.md) (rare schedules/inputs).
-- Process/docs: [adaptive-workflow](../adaptive-workflow/SKILL.md), [decision-audit-trail](../decision-audit-trail/SKILL.md), [prose-precision](../prose-precision/SKILL.md), [engineering-docs](../engineering-docs/SKILL.md), [mistake-proofing](../mistake-proofing/SKILL.md), [session-retrospective](../session-retrospective/SKILL.md), [setup-trisstack](../setup-trisstack/SKILL.md).
+- Process/docs: [workflow routes](../../docs/trisstack-guide.md#process-and-docs) (adaptive, logs, docs, recurrence, retro, setup).
+- Forcing lenses & chains: [forcing lenses](../../docs/trisstack-guide.md#forcing-lenses) & [skill chains](../../docs/trisstack-guide.md#standard-skill-chains) (10x–100x speed, deletion, bugs->properties, invariants, empirical).
 
 ## Parallel workers and verification
 

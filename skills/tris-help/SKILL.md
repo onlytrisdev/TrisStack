@@ -1,6 +1,6 @@
 ---
 name: tris-help
-description: Read-only TrisStack guide to setup, risk tiers, engineering skills, playbooks and troubleshooting.
+description: Read-only TrisStack guide for setup, risk tiers, skills, playbooks, forcing lenses, and troubleshooting. Advice only; not for executing edits, tests, or dispatch (use tris-mode).
 disable-model-invocation: true
 ---
 
@@ -24,7 +24,7 @@ Use the invocation for the active harness:
 | Antigravity | `/tris-mode` |
 | Claude Code | `/trisstack:tris-mode` |
 | Cursor | Pick `tris-mode` from the `/` skill picker |
-| Codex | `$tris-mode` or select it via `/skills` in the CLI; use the session skill picker in the app |
+| Codex | `$trisstack` (with the default pointer skill), `$tris-mode` when individual skills are symlinked, `/skills`, or explicit path per [codex.md](../../docs/harness/codex.md) |
 | Generic | `Read <ROOT>/skills/tris-mode/SKILL.md and apply it to: <task>` |
 
 Example objective and pass condition:
@@ -54,7 +54,8 @@ Risk determines the verification tier, not the number of workers. For parallel w
 | Distributed boundaries | event-driven-and-messaging for sagas/offsets; caching-and-state-consistency for freshness; resilient-http-and-external-clients for deadlines, retries and webhooks. |
 | Security, testing, operations | application-security-and-crypto for credentials and untrusted input; integration-and-contract-testing for real engines and wire parity; sre-and-production-operations for lifecycle/SLOs. |
 | Prove a change | red-green-tdd for failing-first tests; impact-analysis for downstream callers; adversarial-review + [verifier](../../agents/tris-verifier.md) for independent evidence; benchmark-vetting for performance claims. |
-| Plan and communicate | adaptive-workflow for gaps; decision-audit-trail for long runs; engineering-docs and prose-precision for docs/PRs; mistake-proofing for recurrence; session-retrospective for lessons. |
+| Plan and communicate | [Process and docs](../../docs/trisstack-guide.md#process-and-docs) (adaptive-workflow, decision-audit-trail, engineering-docs, prose-precision, mistake-proofing, session-retrospective, setup-trisstack). |
+| Extreme forcing lenses | [Forcing lenses](../../docs/trisstack-guide.md#forcing-lenses) (`100x-speedup`, `radical-simplification`, `bugs-to-properties`, `invariant-hunt`, `empirical-engineering`). Read the matched route before describing it and suggest at most one focused prompt; never execute experiments, write state, or dispatch from `/tris-help`. |
 
 Compare options with `decision-experiment`, evaluate prompt/skill changes blindly with `agent-eval`, open single or stacked PRs with `opening-a-pr`, follow open PRs with `pull-request-follow-through`, audit worktrees with `worktree-retirement`, and check live setup with [setup-trisstack](../setup-trisstack/SKILL.md).
 

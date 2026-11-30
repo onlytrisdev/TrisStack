@@ -181,13 +181,35 @@ function probe(commands, args, accepts = () => true) {
   return null;
 }
 
-function frontmatter(file) {
+function frontmatter(file, expectedName = null, requireDisableModelInvocation = false) {
   const body = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?=\r?\n|$)/.exec(readText(file))?.[1];
   if (!body) return false;
-  return ["name", "description"].every(field => {
-    const value = new RegExp("^" + field + ":[ \\t]*(.*)$", "m").exec(body)?.[1]?.trim();
-    return value && !/^(?:null|~|""|''|#.*)$/i.test(value);
-  });
+  const fields = new Map();
+  for (const raw of body.split(/\r?\n/)) {
+    const line = raw.trimEnd();
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    const match = /^([A-Za-z0-9_-]+):[ \t]*(.*)$/.exec(line);
+    if (!match || fields.has(match[1])) return false;
+    fields.set(match[1], match[2].trim());
+  }
+  const unquote = val => {
+    if (!val || /^(?:null|~|""|''|\[\s*\]|\{\s*\}|#.*)$/i.test(val)) return "";
+    if (val.startsWith('"') || val.endsWith('"')) {
+      if (!(val.length >= 2 && val.startsWith('"') && val.endsWith('"'))) return "";
+      return val.slice(1, -1).trim();
+    }
+    if (val.startsWith("'") || val.endsWith("'")) {
+      if (!(val.length >= 2 && val.startsWith("'") && val.endsWith("'"))) return "";
+      return val.slice(1, -1).trim();
+    }
+    return val;
+  };
+  const name = unquote(fields.get("name"));
+  const desc = unquote(fields.get("description"));
+  if (!name || !desc) return false;
+  if (expectedName && name !== expectedName) return false;
+  if (requireDisableModelInvocation && fields.get("disable-model-invocation") !== "true") return false;
+  return true;
 }
 
 function walkMarkdown(directory) {
@@ -209,12 +231,10 @@ function markdown() {
   let files;
   let scope = "filesystem (no checkout metadata)";
   if (top.status === 0 && fs.realpathSync(top.stdout.replace(/\r?\n$/, "")) === fs.realpathSync(root)) {
-    const head = call("git", ["rev-parse", "--verify", "HEAD"]);
-    const result = head.status === 0 ? call("git", ["ls-tree", "-r", "--name-only", "-z", "HEAD"])
-      : call("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"]);
+    const result = call("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"]);
     insist(result.status === 0, "Unable to enumerate Git Markdown: " + (result.error?.message ?? result.stderr.trim()));
     files = [...new Set(result.stdout.split("\0"))].filter(file => /\.md$/i.test(file)).sort();
-    scope = head.status === 0 ? "committed paths (working-tree content)" : "working tree (no commits yet)";
+    scope = "git working tree (tracked + untracked non-ignored)";
   } else files = walkMarkdown(root);
   let count = 0;
   const failures = [];
@@ -364,10 +384,15 @@ function main(args) {
   const playbookFiles = fs.existsSync(playbookDir) ? fs.readdirSync(playbookDir)
     .filter(name => /\.md$/i.test(name)).map(name => path.join("skills", "tris-mode", "playbooks", name)).sort() : [];
   check("Skill and agent frontmatter", () => {
-    insist(skillFiles.length === 54 && agentFiles.length === 3 && playbookFiles.length === 32,
-      `Expected 54 skills, 3 agents, 32 playbooks (found ${skillFiles.length}/${agentFiles.length}/${playbookFiles.length})`);
-    const bad = [...skillFiles, ...agentFiles].filter(file => !frontmatter(path.join(root, file)));
-    insist(!bad.length, "Missing or incomplete frontmatter: " + bad.join(", "));
+    insist(skillFiles.length === 59 && agentFiles.length === 3 && playbookFiles.length === 32,
+      `Expected 59 skills, 3 agents, 32 playbooks (found ${skillFiles.length}/${agentFiles.length}/${playbookFiles.length})`);
+    const badSkills = skillFiles.filter(file => {
+      const slug = path.basename(path.dirname(file));
+      return !frontmatter(path.join(root, file), slug, slug !== "tris-help");
+    });
+    const badAgents = agentFiles.filter(file => !frontmatter(path.join(root, file), path.basename(file, ".md"), false));
+    const bad = [...badSkills, ...badAgents];
+    insist(!bad.length, "Missing or invalid frontmatter: " + bad.join(", "));
     return skillFiles.length + " skills, " + agentFiles.length + " agents, " + playbookFiles.length + " playbooks";
   });
   check("Skill byte budgets", () => {
